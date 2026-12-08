@@ -6,3 +6,7 @@ Run the tests: `pip install pytest && pytest -q`. Three tests fail today. See `I
 - Tests: `python -m pytest -q`
 - Rebuild page data after changing jobs.json: `python build_feed.py`
 - Live page: https://ananyakotnis20-commits.github.io/job-feed/
+
+- API (live): https://job-feed-r0zt.onrender.com/jobs?city=Pune&q=analyst
+- API docs: https://job-feed-r0zt.onrender.com/docs
+- Run API locally: `uvicorn app:app --reload`
