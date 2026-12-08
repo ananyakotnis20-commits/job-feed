@@ -10,3 +10,4 @@ Discarded
 JavaScript re-engineering of the fresher and city filters – versions would become inconsistent.
 Un-actioned
 The phrase ‘Up to 2 years’ was analysed as 2 (so not a fresher). feed.json needs to be re-built if jobs.json is altered. There are no tests for search().
+Senior Software Engineer / 0-1 years
