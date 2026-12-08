@@ -67,3 +67,30 @@ def fresher_feed(jobs):
     # Pipeline: remove duplicates -> keep only fresher posts ->
     # return a COPY of each job with the cleaned city name (original data untouched).
     return [dict(j, city=normalize_city(j["city"])) for j in dedupe(jobs) if is_fresher(j)]
+
+def search(jobs, city=None, role_contains=None, fresher_only=True):
+    """Filter jobs by city and role text, newest first.
+
+    city:          match after normalizing, so "pune", " PUNE", "Pune" all work,
+                   and "Bangalore" finds "Bengaluru" posts.
+    role_contains: case-insensitive text that must appear in the job title.
+    fresher_only:  if True, keep only posts that accept 0-1 years.
+    """
+    # Normalize the inputs once, outside the loop.
+    want_city = normalize_city(city) if city else None   # "bangalore" -> "Bengaluru"
+    want_role = _clean(role_contains) if role_contains else None  # " Data  Analyst" -> "data analyst"
+
+    results = []
+    for j in dedupe(jobs):                               # same cleaning as the feed: no duplicates
+        job_city = normalize_city(j.get("city"))
+        if want_city and job_city != want_city:          # wrong city -> skip
+            continue
+        if want_role and want_role not in _clean(j.get("title")):  # role text not in title -> skip
+            continue
+        if fresher_only and not is_fresher(j):           # not a fresher post -> skip
+            continue
+        results.append(dict(j, city=job_city))           # copy with the cleaned city name
+
+    # Newest first. ISO dates (YYYY-MM-DD) sort correctly as strings.
+    # `or ""` puts posts with a missing date at the end instead of crashing.
+    return sorted(results, key=lambda j: j.get("posted_on") or "", reverse=True)
